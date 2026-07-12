@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<title>Plynto Studio — Digital Card</title>
+
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plynto">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --panel:#161616;
+    --panel-raised:#1e1e1e;
+    --hairline: rgba(255,255,255,0.08);
+    --hairline-strong: rgba(255,255,255,0.14);
+    --text:#f2f2ee;
+    --text-dim:#9b9b93;
+    --text-faint:#6b6b64;
+    --green:#1ed760;
+    --green-deep:#17ad4d;
+    --green-wash: rgba(30,215,96,0.1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+
+  body{
+    font-family:'Karla',sans-serif;
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(30,215,96,0.09), transparent 40%),
+      radial-gradient(circle at 95% 100%, rgba(30,215,96,0.06), transparent 45%);
+    color:var(--text);
+    height:100dvh;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(6px,2vh,18px) 16px;
+    overflow:hidden;
+  }
+
+  .card{
+    background:var(--panel);
+    width:100%;
+    max-width:410px;
+    max-height:100%;
+    border-radius:22px;
+    border:1px solid var(--hairline);
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.85);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    opacity:0;
+    transform:translateY(14px);
+    animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  @keyframes rise{ to{ opacity:1; transform:translateY(0);} }
+
+  /* ---- Header: navbar + overlapping logo ---- */
+  .header{
+    position:relative;
+  }
+
+  .letterhead{
+    background:var(--bg);
+    border-bottom:1px solid var(--hairline);
+    height:46px;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:relative;
+  }
+  .letterhead::before{
+    content:'';
+    position:absolute; left:0; right:0; top:0; height:2px;
+    background:linear-gradient(90deg, var(--green), transparent 75%);
+  }
+  .status{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.03em;
+    color:var(--text-dim);
+  }
+  .status .dot{
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 0 3px var(--green-wash);
+    flex-shrink:0;
+  }
+  .locpill{
+    font-size:9.5px;
+    font-weight:600;
+    letter-spacing:.04em;
+    color:var(--text-dim);
+    border:1px solid var(--hairline-strong);
+    border-radius:100px;
+    padding:4px 9px;
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .locpill svg{ width:9px; height:9px; }
+
+  .avatar-wrap{
+    position:absolute;
+    left:50%;
+    bottom:-37px;
+    transform:translateX(-50%);
+    width:74px;
+    height:74px;
+    z-index:5;
+  }
+  .avatar{
+    width:100%; height:100%;
+    border-radius:50%;
+    background:var(--bg);
+    border:4px solid var(--panel);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:26px;
+    color:#0a0a0a;
+    box-shadow:0 10px 24px -8px rgba(0,0,0,0.6);
+  }
+  .avatar img{
+    width:100%; height:100%;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid var(--panel);
+    box-shadow:0 10px 24px -8px rgba(0,0,0,0.6);
+  }
+  .avatar-fallback{
+    width:100%; height:100%;
+    border-radius:50%;
+    background:var(--bg);
+    border:4px solid var(--panel);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:26px;
+    color:var(--green);
+    box-shadow:0 10px 24px -8px rgba(0,0,0,0.6);
+  }
+
+  /* ---- Body ---- */
+  .body{
+    padding:52px 22px 0;
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:6px;
+  }
+
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:clamp(21px,5.4vw,25px);
+    line-height:1.16;
+    letter-spacing:-0.01em;
+    color:var(--text);
+  }
+
+  .sub{
+    margin-top:9px;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--text-dim);
+    max-width:30ch;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:6px;
+    margin-top:clamp(13px,2.2vh,17px);
+  }
+  .chip{
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.02em;
+    color:var(--green);
+    background:var(--green-wash);
+    border:1px solid rgba(30,215,96,0.28);
+    padding:5px 10px;
+    border-radius:100px;
+  }
+
+  .cta{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    margin-top:clamp(15px,2.6vh,20px);
+    background:var(--green);
+    color:#0a0a0a;
+    border:none;
+    border-radius:100px;
+    padding:14px 16px;
+    font-family:'Karla',sans-serif;
+    font-size:14.5px;
+    font-weight:700;
+    text-decoration:none;
+    cursor:pointer;
+    transition:background .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  .cta svg{ width:16px; height:16px; }
+  .cta:hover{ background:#3fe377; box-shadow:0 14px 30px -10px rgba(30,215,96,0.45); }
+  .cta:active{ transform:scale(.98); }
+
+  .divider{
+    height:1px;
+    background:var(--hairline);
+    margin:clamp(16px,2.6vh,20px) 0 0;
+  }
+
+  /* ---- Contact grid ---- */
+  .contact-section{
+    padding:clamp(14px,2.2vh,18px) 22px 0;
+  }
+  .section-label{
+    font-size:9.5px;
+    font-weight:700;
+    letter-spacing:.11em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin-bottom:9px;
+  }
+  .contact-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:7px;
+  }
+  .tile{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    text-decoration:none;
+    color:var(--text);
+    padding:11px 2px 10px;
+    border-radius:12px;
+    background:var(--panel-raised);
+    border:1px solid var(--hairline);
+    transition:background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .tile:hover{ border-color:rgba(30,215,96,0.35); background:#232323; }
+  .tile:active{ transform:scale(.95); }
+  .tile-icon{ color:var(--green); }
+  .tile-icon svg{ width:17px; height:17px; }
+  .tile-label{
+    font-size:9.5px;
+    font-weight:700;
+    color:var(--text-dim);
+  }
+
+  /* ---- Footer ---- */
+  .footer{
+    display:flex;
+    gap:10px;
+    padding:clamp(14px,2.2vh,18px) 22px clamp(20px,3vh,24px);
+  }
+  .btn-outline{
+    flex:1;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    border:1.3px solid var(--hairline-strong);
+    background:transparent;
+    color:var(--text);
+    border-radius:11px;
+    padding:11px 10px;
+    font-family:'Karla',sans-serif;
+    font-size:12.5px;
+    font-weight:700;
+    text-decoration:none;
+    cursor:pointer;
+    transition:border-color .18s ease, background .18s ease, transform .18s ease;
+  }
+  .btn-outline svg{ width:14px; height:14px; }
+  .btn-outline:hover{ border-color:var(--green); background:var(--green-wash); color:var(--green); }
+  .btn-outline:active{ transform:scale(.97); }
+
+  .social{
+    width:42px; height:42px;
+    flex-shrink:0;
+    border-radius:11px;
+    border:1.3px solid var(--hairline-strong);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text);
+    text-decoration:none;
+    transition:border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease;
+  }
+  .social svg{ width:17px; height:17px; }
+  .social:hover{ border-color:var(--green); background:var(--green-wash); color:var(--green); }
+  .social:active{ transform:scale(.94); }
+
+  .toast{
+    position:fixed;
+    bottom:22px; left:50%;
+    transform:translateX(-50%) translateY(12px);
+    background:var(--green);
+    color:#0a0a0a;
+    font-size:12.5px;
+    font-weight:700;
+    padding:10px 18px;
+    border-radius:100px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    box-shadow:0 12px 30px -10px rgba(30,215,96,0.5);
+    z-index:20;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .install-banner{
+    position:fixed;
+    left:16px; right:16px; bottom:16px;
+    max-width:378px;
+    margin:0 auto;
+    background:var(--panel-raised);
+    border:1px solid var(--hairline-strong);
+    border-radius:14px;
+    padding:12px 12px 12px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:0 20px 50px -14px rgba(0,0,0,0.7);
+    transform:translateY(120%);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    z-index:30;
+  }
+  .install-banner.show{ transform:translateY(0); }
+  .install-banner .ib-icon{
+    width:34px; height:34px;
+    border-radius:9px;
+    background:var(--green-wash);
+    color:var(--green);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .install-banner .ib-icon svg{ width:17px; height:17px; }
+  .install-banner .ib-text{ flex:1; min-width:0; }
+  .install-banner .ib-title{ font-size:12px; font-weight:700; color:var(--text); }
+  .install-banner .ib-sub{ font-size:10.5px; color:var(--text-dim); margin-top:1px; line-height:1.35; }
+  .install-banner .ib-action{
+    flex-shrink:0;
+    background:var(--green);
+    color:#0a0a0a;
+    border:none;
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:11.5px;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .install-banner .ib-close{
+    flex-shrink:0;
+    width:22px; height:22px;
+    border:none;
+    background:transparent;
+    color:var(--text-faint);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .install-banner .ib-close svg{ width:14px; height:14px; }
+
+  @media (max-height:700px){
+    .sub{ display:none; }
+  }
+  @media (max-height:620px){
+    .chips{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <div class="letterhead">
+        <div class="status"><span class="dot"></span>Available for projects</div>
+        <div class="locpill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          Golaghat, IN
+        </div>
+      </div>
+      <div class="avatar-wrap">
+        <img src="icons/logo.png" alt="Plynto Studio" class="avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="avatar-fallback" style="display:none;">P</div>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="eyebrow">Plynto Studio</div>
+      <h1>Digital Product &amp; Brand Studio</h1>
+      <p class="sub">We design and build websites, products, and pitch-ready decks for brands that care about detail.</p>
+
+      <div class="chips">
+        <span class="chip">Web Design</span>
+        <span class="chip">Product Design</span>
+        <span class="chip">Branding</span>
+        <span class="chip">Pitch Decks</span>
+      </div>
+
+      <a class="cta" href="mailto:plyntostudio@gmail.com?subject=New%20Project%20Inquiry&body=Hi%20Plynto%2C%0A%0AI'd%20like%20to%20talk%20about%20a%20project.%0A%0A">
+        Start a Project
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="contact-section">
+      <div class="section-label">Get in Touch</div>
+      <div class="contact-grid">
+        <a class="tile" href="tel:+918134877412">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div class="tile-label">Call</div>
+        </a>
+        <a class="tile" href="https://wa.me/918134877412" target="_blank" rel="noopener">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L4 20l1.1-4.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5c.3 2 2.2 3.9 4.2 4.2"/></svg></div>
+          <div class="tile-label">WhatsApp</div>
+        </a>
+        <a class="tile" href="mailto:plyntostudio@gmail.com">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></div>
+          <div class="tile-label">Email</div>
+        </a>
+        <a class="tile" href="https://plynto-studio.vercel.app" target="_blank" rel="noopener">
+          <div class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.6 3.6 5.7 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.7-3.6-9s1.2-6.4 3.6-9Z"/></svg></div>
+          <div class="tile-label">Website</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="btn-outline" onclick="saveContact()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>
+        Save Contact
+      </button>
+      <button class="btn-outline" onclick="shareCard()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17M15.4 7 8.6 10.5"/></svg>
+        Share
+      </button>
+      <a class="social" href="https://www.instagram.com/plyntostudio?igsh=azVtcmF2dDdoeDFv" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="install-banner" id="installBanner">
+    <div class="ib-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+    </div>
+    <div class="ib-text">
+      <div class="ib-title" id="ibTitle">Add to Home Screen</div>
+      <div class="ib-sub" id="ibSub">Open this card full-screen, no browser bar.</div>
+    </div>
+    <button class="ib-action" id="ibAction">Add</button>
+    <button class="ib-close" id="ibClose" aria-label="Dismiss">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+<script>
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(()=> t.classList.remove('show'), 1800);
+  }
+
+  function saveContact(){
+    const vcard = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      'N:;Plynto Studio;;;',
+      'FN:Plynto Studio',
+      'ORG:Plynto Studio',
+      'TITLE:Digital Product & Brand Studio',
+      'TEL;TYPE=CELL:+918134877412',
+      'EMAIL:plyntostudio@gmail.com',
+      'URL:https://plynto-studio.vercel.app',
+      'ADR:;;Golaghat;Assam;;;India',
+      'X-SOCIALPROFILE;TYPE=instagram:https://www.instagram.com/plyntostudio',
+      'END:VCARD'
+    ].join('\n');
+
+    const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Plynto-Studio.vcf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Contact saved');
+  }
+
+  function shareCard(){
+    const shareData = {
+      title: 'Plynto Studio',
+      text: 'Digital Product & Brand Studio — get in touch with Plynto Studio',
+      url: window.location.href
+    };
+    if (navigator.share) {
+      navigator.share(shareData).catch(()=>{});
+    } else {
+      navigator.clipboard.writeText(window.location.href)
+        .then(()=> showToast('Link copied to clipboard'))
+        .catch(()=> showToast('Could not copy link'));
+    }
+  }
+
+  // ---- PWA: service worker + install banner ----
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(()=>{});
+    });
+  }
+
+  (function initInstallBanner(){
+    const banner = document.getElementById('installBanner');
+    const titleEl = document.getElementById('ibTitle');
+    const subEl = document.getElementById('ibSub');
+    const actionBtn = document.getElementById('ibAction');
+    const closeBtn = document.getElementById('ibClose');
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) return; // already installed, never show
+
+    if (sessionStorage.getItem('plynto_install_dismissed')) return;
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    let deferredPrompt = null;
+
+    function reveal(){
+      setTimeout(() => banner.classList.add('show'), 1200);
+    }
+
+    closeBtn.addEventListener('click', () => {
+      banner.classList.remove('show');
+      sessionStorage.setItem('plynto_install_dismissed', '1');
+    });
+
+    if (isIOS) {
+      titleEl.textContent = 'Add to Home Screen';
+      subEl.textContent = 'Tap the Share icon below, then "Add to Home Screen."';
+      actionBtn.textContent = 'Show me';
+      actionBtn.addEventListener('click', () => {
+        subEl.textContent = 'Tap ⬆︎ Share in Safari\u2019s toolbar, then "Add to Home Screen."';
+      });
+      reveal();
+    } else {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        titleEl.textContent = 'Install this card';
+        subEl.textContent = 'Full-screen access from your home screen, no browser bar.';
+        actionBtn.textContent = 'Install';
+        reveal();
+      });
+
+      actionBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice.catch(() => null);
+        deferredPrompt = null;
+        banner.classList.remove('show');
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Added to home screen');
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

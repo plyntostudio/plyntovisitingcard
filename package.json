@@ -1,0 +1,9 @@
+{
+  "name": "oneclick",
+  "version": "1.0.0",
+  "description": "Digital Visiting Card",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
